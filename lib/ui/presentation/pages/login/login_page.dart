@@ -108,6 +108,16 @@ class LoginPage extends StatelessWidget {
                             radios: 20,
                           ),
 
+                          const SizedBox(height: 12),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 52,
+                            child: OutlinedButton(
+                              onPressed: vm.isLoading ? null : () => vm.loginGoogle(context),
+                              child: const Text('Entrar com Google'),
+                            ),
+                          ),
+
                           /// Manter conectado
                           ManterConectadoCheck(
                             value: vm.manterConectado,

@@ -48,4 +48,37 @@ LoginApi(BuildContext context){
       }
     return true;
   }
+
+Future<void> loginGoogle(String idToken, bool manterConectado) async {
+  final context = _context!;
+  final configs = await Configs.create();
+  final response = await configs.dio.post(
+    '/login/google',
+    data: {'idToken': idToken},
+  );
+
+  if (response.statusCode != 200) {
+    throw StateError('Login Google recusado pela API.');
+  }
+
+  final login = Login.fromJson(response.data);
+  final token = login.token;
+  final user = login.user;
+  if (token == null || token.isEmpty || user == null) {
+    throw StateError('Resposta de login incompleta.');
+  }
+
+  if (manterConectado) {
+    user.password = null;
+    await Utils.salvarUser(user);
+  } else {
+    await Utils.removerUser();
+  }
+  await Utils.salvarManterConectado(manterConectado);
+  await Utils.salvarToken(token);
+
+  if (context.mounted) {
+    Navigator.pushNamed(context, AppRoutes.home);
+  }
+}
 }

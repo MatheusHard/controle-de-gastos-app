@@ -10,8 +10,8 @@ class ManterConectadoCheck extends StatelessWidget {
     required this.onChanged,
   }) : super(key: key);
 
-  Color getColor(Set<MaterialState> states) {
-    if (states.contains(MaterialState.selected)) {
+  Color getColor(Set<WidgetState> states) {
+    if (states.contains(WidgetState.selected)) {
       return Colors.green ;
     }
     return Colors.grey;
@@ -24,7 +24,7 @@ class ManterConectadoCheck extends StatelessWidget {
       children: [
         Checkbox(
           checkColor: Colors.white,
-          fillColor: MaterialStateProperty.resolveWith(getColor),
+          fillColor: WidgetStateProperty.resolveWith(getColor),
           value: value,
           onChanged: onChanged,
         ),

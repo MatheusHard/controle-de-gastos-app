@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/utils/utils.dart';
 import '../../../data/model/user.dart';
 import '../../../data/service/api/login_api.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
 class LoginViewModel extends ChangeNotifier {
 
@@ -13,6 +14,7 @@ class LoginViewModel extends ChangeNotifier {
 
   final emailFocus = FocusNode();
   final passwordFocus = FocusNode();
+  static Future<void>? _googleInit;
 
   bool isLoading = false;
   bool isHomologacao = false;
@@ -106,5 +108,44 @@ class LoginViewModel extends ChangeNotifier {
     passwordFocus.dispose();
 
     super.dispose();
+  }
+
+
+  Future<void> loginGoogle(BuildContext context) async {
+    if (isLoading) return;
+
+    isLoading = true;
+    notifyListeners();
+
+    try {
+      const clientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+      final google = GoogleSignIn.instance;
+
+      await (_googleInit ??= google.initialize(
+        serverClientId: clientId.isEmpty ? null : clientId,
+      ));
+
+      final account = await google.authenticate();
+      final idToken = account.authentication.idToken;
+      if (!context.mounted) return;
+
+      if (idToken == null || idToken.isEmpty) {
+        Utils.showDefaultSnackbar(context, 'O Google não retornou o token de login.');
+        return;
+      }
+
+      await LoginApi(context).loginGoogle(idToken, manterConectado);
+    } on GoogleSignInException catch (error) {
+      if (context.mounted && error.code != GoogleSignInExceptionCode.canceled) {
+        Utils.showDefaultSnackbar(context, 'Não foi possível entrar com o Google.');
+      }
+    } catch (_) {
+      if (context.mounted) {
+        Utils.showDefaultSnackbar(context, 'Não foi possível concluir o login.');
+      }
+    } finally {
+      isLoading = false;
+      if (context.mounted) notifyListeners();
+    }
   }
 }
